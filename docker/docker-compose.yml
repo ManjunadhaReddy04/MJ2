@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    container_name: traffic-ai-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:///./data/traffic_incidents.db
+      - YOLO_MODEL=yolov8n.pt
+      - DEBUG=false
+      - CORS_ORIGINS=["http://localhost", "http://localhost:3000", "http://localhost:5173"]
+    volumes:
+      - backend_data:/app/data
+    restart: unless-stopped
+    networks:
+      - traffic-net
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    container_name: traffic-ai-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - traffic-net
+
+volumes:
+  backend_data:
+
+networks:
+  traffic-net:
+    driver: bridge
